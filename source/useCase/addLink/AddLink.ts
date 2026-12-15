@@ -13,7 +13,7 @@ export default class AddLink {
     }
 
     async execute(input: AddLinkInput): Promise<AddLinkOutput> {
-        const link = await this.linkRepository.save(new Link(input.url, input.description, input.user.id));
+        const link = await this.linkRepository.save(new Link(input.url, input.description, input.user.id, undefined, input.isPublic === true));
         return {
             url: link.url,
             description: link.description,

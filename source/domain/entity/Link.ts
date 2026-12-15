@@ -22,7 +22,8 @@ export default class Link {
         this.url = url;
         if (!validate(userId)) throw new ValidationError("Invalid UserID");
         this.userId = userId;
-        if (description.length > 255) throw new ValidationError("Description too long");
+        if (description.trim().length === 0) throw new ValidationError("Description cannot be empty");
+        if (description.trim().length > 255) throw new ValidationError("Description too long");
         this._description = description
     }
 
@@ -35,7 +36,8 @@ export default class Link {
     }
 
     changeDescription(description: string): void {
-        if (description.length > 255) throw new ValidationError("Description too long");
+        if (description.trim().length === 0) throw new ValidationError("Description cannot be empty");
+        if (description.trim().length > 255) throw new ValidationError("Description too long");
         this._description = description;
     }
 
