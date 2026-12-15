@@ -3,9 +3,14 @@ import EditProfile from "../../useCase/editProfile/EditProfile";
 import EditProfileInput from "../../useCase/editProfile/EditProfileInput";
 import EditProfileOutput from "../../useCase/editProfile/EditProfileOutput";
 import Follow from "../../useCase/follow/Follow";
+import GetAvatar from "../../useCase/getAvatar/GetAvatar";
+import GetAvatarOutput from "../../useCase/getAvatar/GetAvatarOutput";
 import GetPublicProfile from "../../useCase/getPublicProfile/GetPublicProfile";
 import GetPublicProfileOutput from "../../useCase/getPublicProfile/GetPublicProfileOutput";
 import Unfollow from "../../useCase/follow/Unfollow";
+import UploadAvatar from "../../useCase/uploadAvatar/UploadAvatar";
+import UploadAvatarInput from "../../useCase/uploadAvatar/UploadAvatarInput";
+import UploadAvatarOutput from "../../useCase/uploadAvatar/UploadAvatarOutput";
 import Auth from "../http/middleware/Auth";
 
 export default class ProfileController {
@@ -37,6 +42,16 @@ export default class ProfileController {
     async unfollow(params: any, user: any): Promise<void> {
         const unfollow = new Unfollow(this.repositoryFactory);
         await unfollow.execute({ user, nick: params.nick });
+    }
+
+    async uploadAvatar(input: UploadAvatarInput): Promise<UploadAvatarOutput> {
+        const uploadAvatar = new UploadAvatar(this.repositoryFactory);
+        return await uploadAvatar.execute(input);
+    }
+
+    async getAvatar(params: any): Promise<GetAvatarOutput> {
+        const getAvatar = new GetAvatar(this.repositoryFactory);
+        return await getAvatar.execute({ nick: params.nick });
     }
 
 }

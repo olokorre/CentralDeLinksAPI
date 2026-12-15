@@ -28,6 +28,14 @@ export default class ProfileRoutes implements ModelRoutes {
         this.http.route("delete", "/profile/:nick/follow", true, async (params: any, body: any) => {
             await this.profileController.unfollow(params, body.user);
         });
+
+        this.http.route("post", "/profile/avatar", true, async (params: any, body: any) => {
+            return await this.profileController.uploadAvatar(body);
+        });
+
+        this.http.route("get", "/profile/:nick/avatar", false, async (params: any) => {
+            return await this.profileController.getAvatar(params);
+        }, true);
     }
 
 }

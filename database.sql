@@ -3,6 +3,7 @@ create table if not exists public."user" (
     nick varchar not null,
     password varchar not null,
     bio varchar not null default '',
+    avatar_version integer not null default 0,
     created_at timestamp not null default now()
 );
 
@@ -33,4 +34,12 @@ create table if not exists public.follow (
     followee_id varchar not null references public."user"(id),
     created_at timestamp not null default now(),
     primary key (follower_id, followee_id)
+);
+
+create table if not exists public.avatar (
+    user_id varchar primary key references public."user"(id) on delete cascade,
+    mime varchar not null,
+    size integer not null,
+    data bytea not null,
+    updated_at timestamp not null default now()
 );

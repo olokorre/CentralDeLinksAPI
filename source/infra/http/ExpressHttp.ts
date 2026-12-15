@@ -11,7 +11,7 @@ export default class ExpressHttp implements Http {
 
 	constructor (auth: Auth) {
 		this.app = express();
-		this.app.use(express.json());
+		this.app.use(express.json({ limit: "3mb" }));
 		const allowedOrigins = (process.env.ALLOWED_ORIGIN ?? "*").split(",").map(origin => origin.trim());
 		// @ts-ignore
 		this.app.all('*', function (req, res, next) {
@@ -41,31 +41,46 @@ export default class ExpressHttp implements Http {
 		res.status(status).json({ error: exception?.message ?? "Error" });
 	}
 
-	private async publicRoutes(method: HttpMethods, url: string, callback: any): Promise<any> {
+	private sendResult(result: any, res: any, binary: boolean): void {
+		if (binary) {
+			res.status(200)
+				.set({
+					"Content-Type": result.mime,
+					"Content-Length": String(result.data.length),
+					"Cache-Control": "public, max-age=0, must-revalidate",
+					"ETag": "\"" + result.avatarVersion + "\""
+				})
+				.send(result.data);
+			return;
+		}
+		res.json(result);
+	}
+
+	private async publicRoutes(method: HttpMethods, url: string, callback: any, binary: boolean = false): Promise<any> {
 		this.app[method](url, async (req: any, res: any) => {
 			try {
 				const result = await callback(req.params, { ...(req.query ?? {}), ...(req.body ?? {}) }, req.headers);
-				res.json(result);
+				this.sendResult(result, res, binary);
 			} catch (exception: any) {
 				this.handleError(exception, res);
 			}
 		});
 	}
 
-	private async privateRoutes(method: string, url: string, callback: any): Promise<any> {
+	private async privateRoutes(method: string, url: string, callback: any, binary: boolean = false): Promise<any> {
 		this.app[method](url, this.auth.execute.bind(this.auth), async (req: any, res: any) => {
 			try {
 				const result = await callback(req.params, { ...(req.query ?? {}), ...(req.body ?? {}) }, req.headers);
-				res.json(result);
+				this.sendResult(result, res, binary);
 			} catch (exception: any) {
 				this.handleError(exception, res);
 			}
 		});
 	}
 
-	async route(method: HttpMethods, url: string, auth: boolean, callback: any): Promise<any> {
-		if (auth) this.privateRoutes(method, url, callback);
-		else this.publicRoutes(method, url, callback);
+	async route(method: HttpMethods, url: string, auth: boolean, callback: any, binary: boolean = false): Promise<any> {
+		if (auth) this.privateRoutes(method, url, callback, binary);
+		else this.publicRoutes(method, url, callback, binary);
 	}
 
 	async listen(port: number): Promise<void> {

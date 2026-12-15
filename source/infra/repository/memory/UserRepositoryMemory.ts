@@ -43,7 +43,7 @@ export default class UserRepositoryMemory implements UserRepository {
     async chageUserPassword(user: User, newPassword: string): Promise<void> {
         for (const index in this.users) {
             if (this.users[index].id !== user.id) continue;
-            this.users[index] = new User(user.nick, newPassword, user.id, user.bio, user.createdAt);
+            this.users[index] = new User(user.nick, newPassword, user.id, user.bio, user.avatarVersion, user.createdAt);
         }
     }
 
@@ -56,7 +56,14 @@ export default class UserRepositoryMemory implements UserRepository {
     async updateBio(user: User, newBio: string): Promise<void> {
         for (const index in this.users) {
             if (this.users[index].id !== user.id) continue;
-            this.users[index] = new User(user.nick, user.password, user.id, newBio, user.createdAt);
+            this.users[index] = new User(user.nick, user.password, user.id, newBio, user.avatarVersion, user.createdAt);
+        }
+    }
+
+    async updateAvatarVersion(user: User, version: number): Promise<void> {
+        for (const index in this.users) {
+            if (this.users[index].id !== user.id) continue;
+            this.users[index] = new User(user.nick, user.password, user.id, user.bio, version, user.createdAt);
         }
     }
 
