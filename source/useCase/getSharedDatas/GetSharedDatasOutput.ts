@@ -1,5 +1,2 @@
-import GetSharedDataOutput from "../getSharedData/GetSharedDataOutput";
-
-type GetSharedDatasOutput = GetSharedDataOutput[];
-
-export default GetSharedDatasOutput;
+// Removido: funcionalidade /data/share descontinuada (aprovado em 2026-12-15).
+export {};

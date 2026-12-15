@@ -1,8 +1,2 @@
-export default interface GetSharedDataOutput {
-
-    id?: string;
-    user1: { id: string, nick: string };
-    user2: { id: string, nick: string };
-    data: string;
-
-}
+// Removido: funcionalidade /data/share descontinuada (aprovado em 2026-12-15).
+export {};

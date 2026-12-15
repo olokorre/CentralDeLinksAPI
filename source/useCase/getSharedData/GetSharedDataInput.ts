@@ -1,8 +1,2 @@
-import User from "../../domain/entity/User";
-
-export default interface GetSharedDataInput {
-
-    user: User;
-    userId: string;
-
-}
+// Removido: funcionalidade /data/share descontinuada (aprovado em 2026-12-15).
+export {};
