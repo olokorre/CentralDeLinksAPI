@@ -18,10 +18,13 @@ import GetFollowersOutput from "../../useCase/getFollowers/GetFollowersOutput";
 import GetFollowing from "../../useCase/getFollowing/GetFollowing";
 import GetFollowingOutput from "../../useCase/getFollowing/GetFollowingOutput";
 import DeleteAccount from "../../useCase/deleteAccount/DeleteAccount";
+import DiscoverUsers from "../../useCase/discoverUsers/DiscoverUsers";
+import DiscoverUsersOutput from "../../useCase/discoverUsers/DiscoverUsersOutput";
+import Auth from "../http/middleware/Auth";
 
 export default class UserController {
 
-    constructor(protected repositoryFactory: RepositoryFactory) {
+    constructor(protected repositoryFactory: RepositoryFactory, protected auth?: Auth) {
     }
 
     async createUser(input: CreateUserInput): Promise<CreateUserOutput> {
@@ -66,6 +69,17 @@ export default class UserController {
         const deleteAccount = new DeleteAccount(this.repositoryFactory);
         await deleteAccount.execute({ user: input.user });
         return { message: "Account deleted" };
+    }
+
+    async discover(input: any, headers: any = {}): Promise<DiscoverUsersOutput[]> {
+        const token = headers?.["access-token"];
+        let viewerId: string | undefined;
+        if (token && this.auth) {
+            const viewer = await this.auth.authenticate(token);
+            viewerId = viewer?.id;
+        }
+        const discoverUsers = new DiscoverUsers(this.repositoryFactory);
+        return await discoverUsers.execute({ page: input.page, limit: input.limit, viewerId });
     }
 
 }

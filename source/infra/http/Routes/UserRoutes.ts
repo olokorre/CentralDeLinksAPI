@@ -1,6 +1,7 @@
 import RepositoryFactory from "../../../domain/repository/RepositoryFactory";
 import UserController from "../../controller/UserController";
 import Http from "../Http";
+import AuthExpress from "../middleware/AuthExpress";
 import ModelRoutes from "./ModelRoutes";
 
 export default class UserRoutes implements ModelRoutes {
@@ -8,7 +9,7 @@ export default class UserRoutes implements ModelRoutes {
     protected userController: UserController;
 
     constructor(readonly http: Http, repositoryFactory: RepositoryFactory) {
-        this.userController = new UserController(repositoryFactory);
+        this.userController = new UserController(repositoryFactory, new AuthExpress(repositoryFactory));
     }
 
     init(): void {
@@ -42,6 +43,10 @@ export default class UserRoutes implements ModelRoutes {
 
         this.http.route("delete", "/auth/me", true, async (params: any, body: any) => {
             return await this.userController.deleteAccount(body);
+        });
+
+        this.http.route("get", "/user/discover", false, async (params: any, body: any, headers: any) => {
+            return await this.userController.discover(body, headers);
         });
     }
 
