@@ -11,12 +11,23 @@ export default class GetPublicProfile {
         const userRepository = this.repositoryFactory.createUserRepository();
         const linkRepository = this.repositoryFactory.createLinkRepository();
         const followRepository = this.repositoryFactory.createFollowRepository();
+        const entitlementRepository = this.repositoryFactory.createEntitlementRepository();
         const user = await userRepository.findByNick(input.nick);
         const links = await linkRepository.getPublicLinksByUser(user);
-        const [followers, following] = await Promise.all([
+        const [followers, following, entitlements] = await Promise.all([
             followRepository.countFollowers(user.id),
-            followRepository.countFollowing(user.id)
+            followRepository.countFollowing(user.id),
+            entitlementRepository.listActiveByUser(user.id)
         ]);
+        const featureKeys = new Set(entitlements.map(entitlement => entitlement.featureKey));
+        const isFounder = featureKeys.has("pack:founder");
+        const brandRemoved = isFounder || featureKeys.has("brand:remove");
+        const badge = isFounder || featureKeys.has("badge:founder")
+            ? "founder"
+            : featureKeys.has("badge:supporter")
+                ? "supporter"
+                : null;
+        const qrCustom = isFounder || featureKeys.has("qr:custom");
         const isFollowing = input.viewerId ? await followRepository.isFollowing(input.viewerId, user.id) : undefined;
         return {
             nick: user.nick,
@@ -30,7 +41,11 @@ export default class GetPublicProfile {
             })),
             followers,
             following,
-            ...(isFollowing !== undefined ? { isFollowing } : {})
+            ...(isFollowing !== undefined ? { isFollowing } : {}),
+            theme: user.theme,
+            brandRemoved,
+            badge,
+            qrCustom
         };
     }
 

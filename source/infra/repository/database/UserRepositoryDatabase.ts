@@ -12,6 +12,7 @@ interface DataUser {
     bio: string;
     avatar_version: number;
     created_at: Date;
+    theme: string;
 
 }
 
@@ -21,33 +22,33 @@ export default class UserRepositoryDatabase implements UserRepository {
     }
 
     async create(user: User): Promise<User> {
-        const exists = await this.connection.execute("select id, nick, password, bio, avatar_version, created_at from public.user where nick = $1", [user.nick]);
+        const exists = await this.connection.execute("select id, nick, password, bio, avatar_version, created_at, theme from public.user where nick = $1", [user.nick]);
         if (exists.length === 1) throw new ValidationError("Nick already exists");
         await this.connection.execute("insert into public.user (id, nick, password, avatar_version) values ($1, $2, $3, $4);", [user.id, user.nick, user.password, user.avatarVersion]);
         return await this.findById(user.id);
     }
 
     async findByNick(nick: string): Promise<User> {
-        const result = await this.connection.execute("select id, nick, password, bio, avatar_version, created_at from public.user where nick = $1", [nick]);
+        const result = await this.connection.execute("select id, nick, password, bio, avatar_version, created_at, theme from public.user where nick = $1", [nick]);
         if (!result.length) throw new NotFoundError("User not found");
         const [userData] = result;
         return this.mount(userData);
     }
 
     async getAll(): Promise<User[]> {
-        const dataUsers = await this.connection.execute("select id, nick, password, bio, avatar_version, created_at from public.user");
+        const dataUsers = await this.connection.execute("select id, nick, password, bio, avatar_version, created_at, theme from public.user");
         return dataUsers.map(dataUser => this.mount(dataUser));
     }
 
     async findById(userId: string): Promise<User> {
-        const [dataUser] = await this.connection.execute("select id, nick, password, bio, avatar_version, created_at from public.user where id = $1", [userId]);
+        const [dataUser] = await this.connection.execute("select id, nick, password, bio, avatar_version, created_at, theme from public.user where id = $1", [userId]);
         if (!dataUser) throw new NotFoundError("User not found");
         return this.mount(dataUser);
     }
 
     protected mount(dataUser: DataUser): User {
-        const { id, nick, password, bio, avatar_version, created_at } = dataUser;
-        return new User(nick, password, id, bio, avatar_version, created_at);
+        const { id, nick, password, bio, avatar_version, created_at, theme } = dataUser;
+        return new User(nick, password, id, bio, avatar_version, created_at, theme);
     }
 
     async clear(): Promise<void> {
@@ -72,14 +73,18 @@ export default class UserRepositoryDatabase implements UserRepository {
         await this.connection.execute("update public.user set avatar_version = $1 where id = $2", [version, user.id]);
     }
 
+    async updateTheme(user: User, theme: string): Promise<void> {
+        await this.connection.execute("update public.user set theme = $1 where id = $2", [theme, user.id]);
+    }
+
     async search(nick: string, page?: number, limit?: number): Promise<User[]> {
         const pattern = `%${nick.replace(/[\\%_]/g, "\\$&")}%`;
         if (page === undefined || limit === undefined) {
-            const dataUsers = await this.connection.execute("select id, nick, password, bio, avatar_version, created_at from public.user where nick like $1 escape '\\' order by nick", [pattern]);
+            const dataUsers = await this.connection.execute("select id, nick, password, bio, avatar_version, created_at, theme from public.user where nick like $1 escape '\\' order by nick", [pattern]);
             return dataUsers.map(dataUser => this.mount(dataUser));
         }
         const offset = (page - 1) * limit;
-            const dataUsers = await this.connection.execute("select id, nick, password, bio, avatar_version, created_at from public.user where nick like $1 escape '\\' order by nick limit $2 offset $3", [pattern, limit, offset]);
+            const dataUsers = await this.connection.execute("select id, nick, password, bio, avatar_version, created_at, theme from public.user where nick like $1 escape '\\' order by nick limit $2 offset $3", [pattern, limit, offset]);
         return dataUsers.map(dataUser => this.mount(dataUser));
     }
 

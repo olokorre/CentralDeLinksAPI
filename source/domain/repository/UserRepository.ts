@@ -10,6 +10,7 @@ export default interface UserRepository {
     chageUserPassword(user: User, newPassword: string): Promise<void>;
     updateBio(user: User, newBio: string): Promise<void>;
     updateAvatarVersion(user: User, version: number): Promise<void>;
+    updateTheme(user: User, theme: string): Promise<void>;
     search(nick: string, page?: number, limit?: number): Promise<User[]>;
     delete(user: User): Promise<void>;
 

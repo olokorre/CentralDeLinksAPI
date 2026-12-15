@@ -9,7 +9,8 @@ export default class GetUser {
     async execute(input: GetUserInput): Promise<GetOuserOutput> {
         return {
             nick: input.user.nick,
-            id: input.user.id
+            id: input.user.id,
+            theme: input.user.theme
         }
     }
 

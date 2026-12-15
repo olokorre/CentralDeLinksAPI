@@ -11,7 +11,7 @@ export default class ExpressHttp implements Http {
 
 	constructor (auth: Auth) {
 		this.app = express();
-		this.app.use(express.json({ limit: "3mb" }));
+		this.app.use(express.json({ limit: "3mb", verify: (req: any, res: any, buf: Buffer) => { req.rawBody = buf; } }));
 		const allowedOrigins = (process.env.ALLOWED_ORIGIN ?? "*").split(",").map(origin => origin.trim());
 		// @ts-ignore
 		this.app.all('*', function (req, res, next) {
@@ -43,14 +43,14 @@ export default class ExpressHttp implements Http {
 
 	private sendResult(result: any, res: any, binary: boolean): void {
 		if (binary) {
-			res.status(200)
-				.set({
-					"Content-Type": result.mime,
-					"Content-Length": String(result.data.length),
-					"Cache-Control": "public, max-age=0, must-revalidate",
-					"ETag": "\"" + result.avatarVersion + "\""
-				})
-				.send(result.data);
+			const headers: any = {
+				"Content-Type": result.mime,
+				"Content-Length": String(result.data.length),
+				"Cache-Control": "public, max-age=0, must-revalidate",
+				"ETag": "\"" + (result.etag ?? result.avatarVersion) + "\""
+			};
+			if (result.filename) headers["Content-Disposition"] = `attachment; filename="${result.filename}"`;
+			res.status(200).set(headers).send(result.data);
 			return;
 		}
 		res.json(result);
@@ -59,7 +59,7 @@ export default class ExpressHttp implements Http {
 	private async publicRoutes(method: HttpMethods, url: string, callback: any, binary: boolean = false): Promise<any> {
 		this.app[method](url, async (req: any, res: any) => {
 			try {
-				const result = await callback(req.params, { ...(req.query ?? {}), ...(req.body ?? {}) }, req.headers);
+				const result = await callback(req.params, { ...(req.query ?? {}), ...(req.body ?? {}) }, req.headers, req);
 				this.sendResult(result, res, binary);
 			} catch (exception: any) {
 				this.handleError(exception, res);

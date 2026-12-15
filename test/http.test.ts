@@ -4,6 +4,7 @@ import ExpressHttp from "../source/infra/http/ExpressHttp";
 import ExpressAuth from "../source/infra/http/middleware/AuthExpress";
 import MemoryRepositoryFactory from "../source/infra/repository/MemoryRepositoryFactory";
 import Router from "../source/infra/http/Router";
+import Payment from "../source/domain/entity/Payment";
 
 const repositoryFactory = new MemoryRepositoryFactory();
 const auth = new ExpressAuth(repositoryFactory);
@@ -12,7 +13,7 @@ const router = new Router(http, repositoryFactory);
 
 const PORT = 5111;
 
-function call(method: string, path: string, body?: object | string, headers: Record<string, string> = {}): Promise<{ status: number, data: any }> {
+function call(method: string, path: string, body?: object | string, headers: Record<string, string> = {}): Promise<{ status: number, contentType: string | undefined, contentDisposition: string | undefined, data: any }> {
     return new Promise((resolve, reject) => {
         const payload = body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body);
         const req = request({
@@ -35,7 +36,7 @@ function call(method: string, path: string, body?: object | string, headers: Rec
                 } catch {
                     data = raw;
                 }
-                resolve({ status: response.statusCode ?? 0, data });
+                resolve({ status: response.statusCode ?? 0, contentType: response.headers["content-type"], contentDisposition: response.headers["content-disposition"] as string | undefined, data });
             });
         });
         req.on("error", reject);
@@ -179,4 +180,33 @@ test("Deve paginar os links pela API", async function () {
     expect(firstPage.data.links).toHaveLength(2);
     const secondPage = await call("GET", "/links/get?page=2&limit=2", undefined, { "access-token": token });
     expect(secondPage.data.links).toHaveLength(1);
+});
+
+test("Deve baixar o recibo em PDF pela API", async function () {
+    const token = await register("usuario_http_recibo");
+    const user = await me(token);
+    const now = new Date();
+    const payment = new Payment(
+        "payment_http_recibo",
+        user.id,
+        "theme:aurora",
+        990,
+        "PIX",
+        "abacatepay",
+        "charge_http_recibo",
+        "cdlink:payment_http_recibo",
+        "PAID",
+        null,
+        null,
+        null,
+        now,
+        now,
+        now
+    );
+    await repositoryFactory.createPaymentRepository().create(payment);
+    const response = await call("GET", `/store/purchases/${payment.id}/receipt`, undefined, { "access-token": token });
+    expect(response.status).toBe(200);
+    expect(response.contentType).toContain("application/pdf");
+    expect(response.contentDisposition).toBe(`attachment; filename="recibo-${payment.id}.pdf"`);
+    expect(String(response.data).slice(0, 5)).toBe("%PDF-");
 });

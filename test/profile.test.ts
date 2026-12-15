@@ -76,8 +76,41 @@ test("Deve retornar o perfil publico apenas com os links publicos", async functi
     expect(typeof response.data.links[0].createdAt).toBe("string");
     expect(response.data.links[0].userId).toBeUndefined();
     expect(response.data.links[0].user_id).toBeUndefined();
+    expect(response.data.theme).toBe("default");
+    expect(response.data.brandRemoved).toBe(false);
+    expect(response.data.badge).toBeNull();
+    expect(response.data.qrCustom).toBe(false);
     expect(JSON.stringify(response.data)).not.toContain("https://exemplo.com/privado");
     expect(JSON.stringify(response.data)).not.toContain("password");
+});
+
+test("Deve expor tema, marca, selo e QR de acordo com os entitlements ativos", async function () {
+    const userRepository = repositoryFactory.createUserRepository();
+    const entitlementRepository = repositoryFactory.createEntitlementRepository();
+    const owner = new User("perfil_fundador", "password", undefined, "Bio fundador", 0, new Date(), "aurora");
+    await userRepository.create(owner);
+    await entitlementRepository.grant(owner.id, "pack:founder", null);
+    const response = await call("GET", `/profile/${owner.nick}`);
+    expect(response.status).toBe(200);
+    expect(response.data.theme).toBe("aurora");
+    expect(response.data.brandRemoved).toBe(true);
+    expect(response.data.badge).toBe("founder");
+    expect(response.data.qrCustom).toBe(true);
+});
+
+test("Deve expor selo de apoiador e QR customizado para quem comprou apenas esses itens", async function () {
+    const userRepository = repositoryFactory.createUserRepository();
+    const entitlementRepository = repositoryFactory.createEntitlementRepository();
+    const owner = new User("perfil_apoiador", "password", undefined, "Bio apoiador");
+    await userRepository.create(owner);
+    await entitlementRepository.grant(owner.id, "badge:supporter", null);
+    await entitlementRepository.grant(owner.id, "qr:custom", null);
+    const response = await call("GET", `/profile/${owner.nick}`);
+    expect(response.status).toBe(200);
+    expect(response.data.theme).toBe("default");
+    expect(response.data.brandRemoved).toBe(false);
+    expect(response.data.badge).toBe("supporter");
+    expect(response.data.qrCustom).toBe(true);
 });
 
 test("Deve retornar perfil com lista vazia para usuario sem links publicos", async function () {

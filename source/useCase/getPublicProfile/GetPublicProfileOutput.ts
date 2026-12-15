@@ -16,5 +16,9 @@ export default interface GetPublicProfileOutput {
     followers: number;
     following: number;
     isFollowing?: boolean;
+    theme: string;
+    brandRemoved: boolean;
+    badge: "supporter" | "founder" | null;
+    qrCustom: boolean;
 
 }

@@ -1,6 +1,8 @@
 import AvatarRepository from "./AvatarRepository";
+import EntitlementRepository from "./EntitlementRepository";
 import FollowRepository from "./FollowRepository";
 import LinkRepository from "./LinkRepository";
+import PaymentRepository from "./PaymentRepository";
 import UserRepository from "./UserRepository";
 
 export default interface RepositoryFactory {
@@ -9,5 +11,7 @@ export default interface RepositoryFactory {
     createLinkRepository(): LinkRepository;
     createFollowRepository(): FollowRepository;
     createAvatarRepository(): AvatarRepository;
+    createEntitlementRepository(): EntitlementRepository;
+    createPaymentRepository(): PaymentRepository;
 
 }
