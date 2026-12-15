@@ -31,6 +31,18 @@ export default class UserRoutes implements ModelRoutes {
         this.http.route("post", "/user/search", true, async (params: any, body: any) => {
             return await this.userController.search(body);
         });
+
+        this.http.route("get", "/user/followers", true, async (params: any, body: any) => {
+            return await this.userController.getFollowers(body);
+        });
+
+        this.http.route("get", "/user/following", true, async (params: any, body: any) => {
+            return await this.userController.getFollowing(body);
+        });
+
+        this.http.route("delete", "/auth/me", true, async (params: any, body: any) => {
+            return await this.userController.deleteAccount(body);
+        });
     }
 
 }

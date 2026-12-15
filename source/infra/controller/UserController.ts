@@ -13,6 +13,11 @@ import LoginUserOutput from "../../useCase/loginUser/LoginUserOutput";
 import SearchUsers from "../../useCase/searchUsers/SearchUsers";
 import SearchUsersInput from "../../useCase/searchUsers/SearchUsersInput";
 import SearchUsersOutput from "../../useCase/searchUsers/SearchUsersOutput";
+import GetFollowers from "../../useCase/getFollowers/GetFollowers";
+import GetFollowersOutput from "../../useCase/getFollowers/GetFollowersOutput";
+import GetFollowing from "../../useCase/getFollowing/GetFollowing";
+import GetFollowingOutput from "../../useCase/getFollowing/GetFollowingOutput";
+import DeleteAccount from "../../useCase/deleteAccount/DeleteAccount";
 
 export default class UserController {
 
@@ -45,6 +50,22 @@ export default class UserController {
     async search(input: SearchUsersInput): Promise<SearchUsersOutput[]> {
         const searchUsers = new SearchUsers(this.repositoryFactory);
         return await searchUsers.execute(input);
+    }
+
+    async getFollowers(input: any): Promise<GetFollowersOutput[]> {
+        const getFollowers = new GetFollowers(this.repositoryFactory);
+        return await getFollowers.execute({ user: input.user });
+    }
+
+    async getFollowing(input: any): Promise<GetFollowingOutput[]> {
+        const getFollowing = new GetFollowing(this.repositoryFactory);
+        return await getFollowing.execute({ user: input.user });
+    }
+
+    async deleteAccount(input: any): Promise<object> {
+        const deleteAccount = new DeleteAccount(this.repositoryFactory);
+        await deleteAccount.execute({ user: input.user });
+        return { message: "Account deleted" };
     }
 
 }

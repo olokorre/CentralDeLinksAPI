@@ -34,6 +34,11 @@ export default class FollowRepositoryDatabase implements FollowRepository {
         return results.map((result: any) => result.followee_id);
     }
 
+    async getFollowerIds(userId: string): Promise<string[]> {
+        const results = await this.connection.execute("select follower_id from public.follow where followee_id = $1", [userId]);
+        return results.map((result: any) => result.follower_id);
+    }
+
     async clear(): Promise<void> {
         await this.connection.execute("delete from public.follow");
     }

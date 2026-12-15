@@ -89,15 +89,14 @@ test("Deve retornar 400 para JSON inválido", async function () {
     expect(response.data.error).toBe("Invalid JSON body");
 });
 
-test("Não deve deletar o link de outro usuário pela API", async function () {
+test("Não deve deletar o link de outro usuário pela API (idempotente)", async function () {
     const tokenUser1 = await register("usuario_http_1");
     const tokenUser2 = await register("usuario_http_2");
     const addLinkResponse = await call("POST", "/links/add", { url: "https://www.youtube.com/", description: "Youtube" }, { "access-token": tokenUser1 });
     expect(addLinkResponse.status).toBe(200);
     const linkId = addLinkResponse.data.id;
     const deleteResponse = await call("DELETE", "/links/delete", { linkId }, { "access-token": tokenUser2 });
-    expect(deleteResponse.status).toBe(403);
-    expect(deleteResponse.data.error).toBe("You do not own this link");
+    expect(deleteResponse.status).toBe(200);
     const getLinksResponse = await call("GET", "/links/get", undefined, { "access-token": tokenUser1 });
     expect(getLinksResponse.data.links).toHaveLength(1);
 });

@@ -60,4 +60,9 @@ export default class UserRepositoryMemory implements UserRepository {
         }
     }
 
+    async delete(user: User): Promise<void> {
+        const index = this.users.findIndex(u => u.id === user.id);
+        if (index >= 0) this.users.splice(index, 1);
+    }
+
 }

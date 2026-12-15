@@ -6,6 +6,7 @@ export default interface FollowRepository {
     countFollowing(userId: string): Promise<number>;
     isFollowing(followerId: string, followeeId: string): Promise<boolean>;
     getFollowingIds(userId: string): Promise<string[]>;
+    getFollowerIds(userId: string): Promise<string[]>;
     clear(): Promise<void>;
 
 }

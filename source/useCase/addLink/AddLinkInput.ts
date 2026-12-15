@@ -5,6 +5,5 @@ export default interface AddLinkInput {
     user: User;
     description: string;
     url: string;
-    isPublic?: boolean;
 
 }
