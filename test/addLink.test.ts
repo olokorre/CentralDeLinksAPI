@@ -46,3 +46,31 @@ test("Não deve adicionar um link com descrição maior que 255 caracteres", asy
     }
     await expect(addLink.execute(input)).rejects.toThrow(new ValidationError("Description too long"));
 });
+
+test("Não deve adicionar um link com descrição vazia", async function () {
+    await createUser();
+    const user = await repositoryFactory
+        .createUserRepository()
+        .findByNick('olokorre');
+    const addLink = new AddLink(repositoryFactory);
+    const input = {
+        user,
+        url: 'https://music.youtube.com/',
+        description: ''
+    }
+    await expect(addLink.execute(input)).rejects.toThrow(new ValidationError("Description cannot be empty"));
+});
+
+test("Não deve adicionar um link com descrição só de espaços", async function () {
+    await createUser();
+    const user = await repositoryFactory
+        .createUserRepository()
+        .findByNick('olokorre');
+    const addLink = new AddLink(repositoryFactory);
+    const input = {
+        user,
+        url: 'https://music.youtube.com/',
+        description: '   '
+    }
+    await expect(addLink.execute(input)).rejects.toThrow(new ValidationError("Description cannot be empty"));
+});

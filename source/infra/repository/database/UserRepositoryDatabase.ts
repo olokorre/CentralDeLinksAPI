@@ -61,6 +61,12 @@ export default class UserRepositoryDatabase implements UserRepository {
         await this.connection.execute("update public.user set bio = $1 where id = $2", [newBio, user.id]);
     }
 
+    async delete(user: User): Promise<void> {
+        await this.connection.execute("delete from public.follow where follower_id = $1 or followee_id = $1", [user.id]);
+        await this.connection.execute("delete from public.link where user_id = $1", [user.id]);
+        await this.connection.execute("delete from public.user where id = $1", [user.id]);
+    }
+
     async search(nick: string, page?: number, limit?: number): Promise<User[]> {
         const pattern = `%${nick.replace(/[\\%_]/g, "\\$&")}%`;
         if (page === undefined || limit === undefined) {

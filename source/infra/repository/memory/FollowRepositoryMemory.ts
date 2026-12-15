@@ -33,6 +33,10 @@ export default class FollowRepositoryMemory implements FollowRepository {
         return this.follows.filter(follow => follow.followerId === userId).map(follow => follow.followeeId);
     }
 
+    async getFollowerIds(userId: string): Promise<string[]> {
+        return this.follows.filter(follow => follow.followeeId === userId).map(follow => follow.followerId);
+    }
+
     async clear(): Promise<void> {
         this.follows = [];
     }

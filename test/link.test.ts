@@ -26,6 +26,37 @@ test("Não deve permitir criar um link com usuário inválido", function () {
     expect(() => new Link('https://server-foda.com:8006/', 'My proxmox', 'userId')).toThrow(new Error("Invalid UserID"));
 });
 
+test("Não deve permitir criar um link com descrição vazia", function () {
+    const user = new User('olokorre', 'password');
+    expect(() => new Link('https://server-foda.com:8006/', '', user.id))
+        .toThrow(new ValidationError('Description cannot be empty'));
+});
+
+test("Não deve permitir criar um link com descrição só de espaços", function () {
+    const user = new User('olokorre', 'password');
+    expect(() => new Link('https://server-foda.com:8006/', '   ', user.id))
+        .toThrow(new ValidationError('Description cannot be empty'));
+});
+
+test("Deve permitir criar um link com descrição de 255 caracteres", function () {
+    const user = new User('olokorre', 'password');
+    const link = new Link('https://server-foda.com:8006/', 'a'.repeat(255), user.id);
+    expect(link.description).toBe('a'.repeat(255));
+});
+
+test("Não deve permitir criar um link com descrição de 256 caracteres", function () {
+    const user = new User('olokorre', 'password');
+    expect(() => new Link('https://server-foda.com:8006/', 'a'.repeat(256), user.id))
+        .toThrow(new ValidationError('Description too long'));
+});
+
+test("Não deve permitir mudar a descrição de um link para vazia", function () {
+    const user = new User('olokorre', 'password');
+    const link = new Link('https://server-foda.com:8006/', 'My proxmox', user.id);
+    expect(() => link.changeDescription('   '))
+        .toThrow(new ValidationError('Description cannot be empty'));
+});
+
 test("Deve mudar a descrição de um link", function () {
     const user = new User('olokorre', 'password');
     const link = new Link('https://server-foda.com:8006/', 'My proxmox', user.id);
