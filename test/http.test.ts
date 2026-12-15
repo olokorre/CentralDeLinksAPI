@@ -181,25 +181,3 @@ test("Deve paginar os links pela API", async function () {
     const secondPage = await call("GET", "/links/get?page=2&limit=2", undefined, { "access-token": token });
     expect(secondPage.data.links).toHaveLength(1);
 });
-
-test("Deve listar os dados compartilhados com o usuário pela API", async function () {
-    const tokenUser1 = await register("usuario_http_6");
-    const tokenUser2 = await register("usuario_http_7");
-    const user2 = await me(tokenUser2);
-    const shareResponse = await call("POST", "/data/share", { userIdToShareData: user2.id, data: "Ola usuario 7" }, { "access-token": tokenUser1 });
-    expect(shareResponse.status).toBe(200);
-    const sharedWithMe = await call("GET", "/data/shared", undefined, { "access-token": tokenUser2 });
-    expect(sharedWithMe.status).toBe(200);
-    expect(sharedWithMe.data).toHaveLength(1);
-    expect(sharedWithMe.data[0].data).toBe("Ola usuario 7");
-    const pair = await call("GET", `/data/shared/${user2.id}`, undefined, { "access-token": tokenUser1 });
-    expect(pair.status).toBe(200);
-    expect(pair.data.data).toBe("Ola usuario 7");
-});
-
-test("Deve retornar 404 para dados compartilhados com usuário inexistente pela API", async function () {
-    const token = await register("usuario_http_8");
-    const response = await call("GET", "/data/shared/id-inexistente", undefined, { "access-token": token });
-    expect(response.status).toBe(404);
-    expect(response.data.error).toBe("User not found");
-});

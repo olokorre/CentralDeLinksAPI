@@ -78,9 +78,6 @@ $ npm test
 | DELETE | `/links/delete`            | remove link (`linkId`) — só o dono                               |
 | PUT    | `/links/change-description`| muda descrição (`linkId`, `description`, máx. 255) — só o dono   |
 | POST   | `/links/share`             | compartilha link (`linkId`, `userIdToShareLink`) — só o dono     |
-| POST   | `/data/share`              | compartilha texto (`userIdToShareData`, `data`)                  |
-| GET    | `/data/shared`             | dados compartilhados com o usuário logado                        |
-| GET    | `/data/shared/:userId`     | dados do par usuário logado + `:userId`                          |
 
 ## Erros
 

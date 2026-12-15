@@ -1,6 +1,5 @@
 import User from "../source/domain/entity/User";
 import Link from "../source/domain/entity/Link";
-import UsersData from "../source/domain/entity/UsersData";
 import RepositoryFactory from "../source/domain/repository/RepositoryFactory";
 import Connection from "../source/infra/database/Connection";
 import PostgreSQLConnection from "../source/infra/database/PostgreSQLConnection";
@@ -13,7 +12,6 @@ let connection: Connection;
 beforeEach(async function () {
     connection = new PostgreSQLConnection(configDatabase);
     repositoryFactory = new DatabaseRepositoryFactory(connection);
-    await repositoryFactory.createDataRepository().clean();
     await repositoryFactory.createLinkRepository().clear();
     await repositoryFactory.createUserRepository().clear();
 });
@@ -62,28 +60,4 @@ test("Deve paginar os links de um usuário no banco de dados", async function ()
     const secondPage = await linkRepository.getAllByUser(user, 2, 2);
     expect(firstPage).toHaveLength(2);
     expect(secondPage).toHaveLength(1);
-});
-
-test("Deve buscar os dados compartilhados independente da ordem no banco de dados", async function () {
-    const userRepository = repositoryFactory.createUserRepository();
-    const dataRepository = repositoryFactory.createDataRepository();
-    const user1 = await userRepository.create(new User("olokorre", "password"));
-    const user2 = await userRepository.create(new User("nemo", "password"));
-    await dataRepository.save(new UsersData(user1, user2, "Ola nemo"));
-    const shared = await dataRepository.get(user2, user1);
-    expect(shared.data).toBe("Ola nemo");
-});
-
-test("Deve listar os dados compartilhados de um usuário no banco de dados", async function () {
-    const userRepository = repositoryFactory.createUserRepository();
-    const dataRepository = repositoryFactory.createDataRepository();
-    const user1 = await userRepository.create(new User("olokorre", "password"));
-    const user2 = await userRepository.create(new User("nemo", "password"));
-    const user3 = await userRepository.create(new User("batatajuj", "password"));
-    await dataRepository.save(new UsersData(user1, user2, "Ola nemo"));
-    await dataRepository.save(new UsersData(user2, user3, "Ola juj"));
-    const sharedWithUser2 = await dataRepository.getAllByUser(user2);
-    expect(sharedWithUser2).toHaveLength(2);
-    const sharedWithUser1 = await dataRepository.getAllByUser(user1);
-    expect(sharedWithUser1).toHaveLength(1);
 });
