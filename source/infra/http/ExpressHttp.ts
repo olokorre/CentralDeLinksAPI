@@ -18,7 +18,7 @@ export default class ExpressHttp implements Http {
 			const origin = req.headers.origin;
 			if (allowedOrigins.includes('*')) res.header('Access-Control-Allow-Origin', '*');
 			else if (origin && allowedOrigins.includes(origin)) res.header('Access-Control-Allow-Origin', origin);
-			res.header('Access-Control-Allow-Methods', 'PUT, GET, POST, DELETE, OPTIONS');
+			res.header('Access-Control-Allow-Methods', 'PUT, PATCH, GET, POST, DELETE, OPTIONS');
 			res.header('Access-Control-Allow-Headers', 'Content-Type, access-token');
 			next();
 		});
