@@ -18,6 +18,8 @@ import GetFollowersOutput from "../../useCase/getFollowers/GetFollowersOutput";
 import GetFollowing from "../../useCase/getFollowing/GetFollowing";
 import GetFollowingOutput from "../../useCase/getFollowing/GetFollowingOutput";
 import DeleteAccount from "../../useCase/deleteAccount/DeleteAccount";
+import ExportAccount from "../../useCase/exportAccount/ExportAccount";
+import ExportAccountOutput from "../../useCase/exportAccount/ExportAccountOutput";
 import DiscoverUsers from "../../useCase/discoverUsers/DiscoverUsers";
 import DiscoverUsersOutput from "../../useCase/discoverUsers/DiscoverUsersOutput";
 import Auth from "../http/middleware/Auth";
@@ -67,8 +69,13 @@ export default class UserController {
 
     async deleteAccount(input: any): Promise<object> {
         const deleteAccount = new DeleteAccount(this.repositoryFactory);
-        await deleteAccount.execute({ user: input.user });
+        await deleteAccount.execute({ user: input.user, senha: input.senha });
         return { message: "Account deleted" };
+    }
+
+    async exportAccount(input: any): Promise<ExportAccountOutput> {
+        const exportAccount = new ExportAccount(this.repositoryFactory);
+        return await exportAccount.execute({ userId: input.user.id });
     }
 
     async discover(input: any, headers: any = {}): Promise<DiscoverUsersOutput[]> {

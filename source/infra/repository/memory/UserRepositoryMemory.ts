@@ -25,7 +25,7 @@ export default class UserRepositoryMemory implements UserRepository {
     }
 
     async getAll(): Promise<User[]> {
-        return this.users;
+        return this.users.filter(user => !user.excluidoEm);
     }
 
     async findById(userId: string): Promise<User> {
@@ -43,12 +43,12 @@ export default class UserRepositoryMemory implements UserRepository {
     async chageUserPassword(user: User, newPassword: string): Promise<void> {
         for (const index in this.users) {
             if (this.users[index].id !== user.id) continue;
-            this.users[index] = new User(user.nick, newPassword, user.id, user.bio, user.avatarVersion, user.createdAt, user.theme);
+            this.users[index] = new User(user.nick, newPassword, user.id, user.bio, user.avatarVersion, user.createdAt, user.theme, user.excluidoEm);
         }
     }
 
     async search(nick: string, page?: number, limit?: number): Promise<User[]> {
-        const users = this.users.filter(user => user.nick.includes(nick));
+        const users = this.users.filter(user => !user.excluidoEm && user.nick.includes(nick));
         if (page === undefined || limit === undefined) return users;
         return users.slice((page - 1) * limit, page * limit);
     }
@@ -56,27 +56,32 @@ export default class UserRepositoryMemory implements UserRepository {
     async updateBio(user: User, newBio: string): Promise<void> {
         for (const index in this.users) {
             if (this.users[index].id !== user.id) continue;
-            this.users[index] = new User(user.nick, user.password, user.id, newBio, user.avatarVersion, user.createdAt, user.theme);
+            this.users[index] = new User(user.nick, user.password, user.id, newBio, user.avatarVersion, user.createdAt, user.theme, user.excluidoEm);
         }
     }
 
     async updateAvatarVersion(user: User, version: number): Promise<void> {
         for (const index in this.users) {
             if (this.users[index].id !== user.id) continue;
-            this.users[index] = new User(user.nick, user.password, user.id, user.bio, version, user.createdAt, user.theme);
+            this.users[index] = new User(user.nick, user.password, user.id, user.bio, version, user.createdAt, user.theme, user.excluidoEm);
         }
     }
 
     async updateTheme(user: User, theme: string): Promise<void> {
         for (const index in this.users) {
             if (this.users[index].id !== user.id) continue;
-            this.users[index] = new User(user.nick, user.password, user.id, user.bio, user.avatarVersion, user.createdAt, theme);
+            this.users[index] = new User(user.nick, user.password, user.id, user.bio, user.avatarVersion, user.createdAt, theme, user.excluidoEm);
         }
     }
 
     async delete(user: User): Promise<void> {
         const index = this.users.findIndex(u => u.id === user.id);
         if (index >= 0) this.users.splice(index, 1);
+    }
+
+    async excluir(user: User): Promise<void> {
+        const index = this.users.findIndex(u => u.id === user.id);
+        if (index >= 0) this.users[index] = new User(user.nick, user.password, user.id, "", user.avatarVersion, user.createdAt, user.theme, user.excluidoEm);
     }
 
 }

@@ -13,5 +13,6 @@ export default interface UserRepository {
     updateTheme(user: User, theme: string): Promise<void>;
     search(nick: string, page?: number, limit?: number): Promise<User[]>;
     delete(user: User): Promise<void>;
+    excluir(user: User): Promise<void>;
 
 }

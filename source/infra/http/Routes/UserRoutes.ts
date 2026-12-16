@@ -45,6 +45,10 @@ export default class UserRoutes implements ModelRoutes {
             return await this.userController.deleteAccount(body);
         });
 
+        this.http.route("get", "/auth/export", true, async (params: any, body: any) => {
+            return await this.userController.exportAccount(body);
+        });
+
         this.http.route("get", "/user/discover", false, async (params: any, body: any, headers: any) => {
             return await this.userController.discover(body, headers);
         });
