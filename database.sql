@@ -4,7 +4,8 @@ create table if not exists public."user" (
     password varchar not null,
     bio varchar not null default '',
     avatar_version integer not null default 0,
-    created_at timestamp not null default now()
+    created_at timestamp not null default now(),
+    excluido_em timestamptz
 );
 
 create table if not exists public.link (
